@@ -1,11 +1,12 @@
-using HotelBooking.Api.DTOs;
-using HotelBooking.Api.Entities;
-using HotelBooking.Api.GuestService;
-using HotelBooking.Api.Services.RoomService;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using HotelBooking.Api.DTOs;
+using HotelBooking.Api.Entities;
+using HotelBooking.Api.Extensions;
+using HotelBooking.Api.GuestService;
+using HotelBooking.Api.Services.RoomService;
 
 namespace HotelBooking.Api.Services.ReservationService;
 
@@ -57,7 +58,7 @@ public class ReservationsService(
         var room = await roomsService.GetByIdAsync(req.RoomId);
         if (room is null)
             return (null, "Room not found.");
-        if (room.Status != RoomStatus.Available.ToString())
+        if (!room.Status.EqualIgnoreCase(RoomStatus.Available.ToString()))
             return (null, "Room is not available.");
 
         // Check for overlapping reservations
