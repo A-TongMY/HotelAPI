@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: hotel-booking-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+
+    # Render free tier — upgrade to 'standard' for production
+    plan: free
+
+    envVars:
+      - key: ConnectionStrings__Default
+        sync: false          # set manually in Render dashboard (secret)
+
+      - key: Supabase__JwtSecret
+        sync: false          # set manually in Render dashboard (secret)
+
+      # Add each Angular origin as a separate indexed key
+      - key: Cors__AllowedOrigins__0
+        sync: false          # e.g. https://your-app.vercel.app
+
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
