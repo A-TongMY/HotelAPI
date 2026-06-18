@@ -1,5 +1,6 @@
 namespace HotelBooking.Api.Entities;
 using System;
+using System.ComponentModel.DataAnnotations;
 
 public enum ReservationStatus
 {
@@ -22,6 +23,8 @@ public class Reservation
     public int NumberOfGuests { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    [ConcurrencyCheck]
+    public uint RowVersion { get; set; }
 
     // Navigation
     public Room? Room { get; set; }

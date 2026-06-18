@@ -41,32 +41,26 @@ public class ReservationsService(
     {
         var checkIn = req.CheckInDate;
         var checkOut = req.CheckOutDate;
-
-        // Validate dates
         if (checkOut <= checkIn)
             return (null, "Check-out must be after check-in.");
+
+        if (checkOut == checkIn)
+            return (null, "Check-in and check-out cannot be on the same date.");
 
         if (checkIn < DateOnly.FromDateTime(DateTime.UtcNow))
             return (null, "Check-in cannot be in the past.");
 
-        // Get guest by auth user ID
         var guest = await guestsService.GetByAuthUserIdAsync(authUserId);
         if (guest is null)
             return (null, "Guest profile not found. Please complete your profile first.");
 
-        // Check room exists and is available
         var room = await roomsService.GetByIdAsync(req.RoomId);
         if (room is null)
             return (null, "Room not found.");
+
         if (!room.Status.EqualIgnoreCase(RoomStatus.Available.ToString()))
             return (null, "Room is not available.");
 
-        // Check for overlapping reservations
-        var hasOverlap = await reservationRepository.HasOverlapAsync(req.RoomId, checkIn, checkOut);
-        if (hasOverlap)
-            return (null, "Room is already booked for these dates.");
-
-        // Calculate price
         var nights = checkOut.DayNumber - checkIn.DayNumber;
         var total = double.Parse(room.PricePerNight.ToString()) * nights;
 
@@ -83,8 +77,10 @@ public class ReservationsService(
             CreatedAt = DateTime.UtcNow
         };
 
-        var created = await reservationRepository.CreateAsync(reservation);
-        var result = await GetByIdAsync(created.Id);
+        var (created, error) = await reservationRepository.CreateAsync(reservation);
+        if (error is not null) return (null, error);
+
+        var result = await GetByIdAsync(created!.Id);
         return (result, null);
     }
 
@@ -108,19 +104,20 @@ public class ReservationsService(
         var reservation = await reservationRepository.GetByIdWithIncludesAsync(id);
         if (reservation is null) return null;
 
+        var room = await roomsService.GetByIdAsync(reservation.RoomId);
+        if (room is null) return null;
+
         reservation.Status = status;
 
         // Keep room status in sync with check-in/out
         if (status == ReservationStatus.CheckedIn)
-            await roomsService.UpdateAsync(reservation.RoomId, new UpdateRoomRequest() { Status = RoomStatus.Occupied.ToString() });
+            await roomsService.UpdateAsync(reservation.RoomId, new UpdateRoomRequest { Status = RoomStatus.Occupied.ToString() });
         else if (status == ReservationStatus.CheckedOut || status == ReservationStatus.Cancelled)
-            await roomsService.UpdateAsync(reservation.RoomId, new UpdateRoomRequest() { Status = RoomStatus.Available.ToString() });
+            await roomsService.UpdateAsync(reservation.RoomId, new UpdateRoomRequest { Status = RoomStatus.Available.ToString() });
 
         await reservationRepository.UpdateAsync(reservation);
         return await GetByIdAsync(id);
     }
-
-    // ── Helpers ───────────────────────────────────────────
     private static ReservationResponse ToResponse(Reservation r) => new(
         r.Id,
         r.RoomId,

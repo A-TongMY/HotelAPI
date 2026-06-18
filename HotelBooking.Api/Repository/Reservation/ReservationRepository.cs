@@ -34,19 +34,56 @@ public class ReservationRepository(AppDbContext db) : IReservationRepository
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
 
-    public async Task<bool> HasOverlapAsync(Guid roomId, DateOnly checkIn, DateOnly checkOut) =>
-        await db.Reservations.AnyAsync(r =>
+    public async Task<bool> HasOverlapAsync(Guid roomId, DateOnly checkIn, DateOnly checkOut)
+    {
+        var query = db.Reservations.Where(r =>
             r.RoomId == roomId &&
             r.Status != ReservationStatus.Cancelled &&
             r.Status != ReservationStatus.CheckedOut &&
             r.CheckInDate < checkOut &&
             r.CheckOutDate > checkIn);
 
-    public async Task<Reservation> CreateAsync(Reservation reservation)
+        return await query.AnyAsync();
+    }
+    public async Task<(Reservation? Reservation, string? Error)> CreateAsync(
+        Reservation reservation)
     {
-        db.Reservations.Add(reservation);
-        await db.SaveChangesAsync();
-        return reservation;
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+            try
+            {
+                bool overlaps = await HasOverlapAsync(
+                    reservation.RoomId,
+                    reservation.CheckInDate,
+                    reservation.CheckOutDate);
+
+                if (overlaps)
+                {
+                    await tx.RollbackAsync();
+                    return (null, "Room is already booked for the selected dates.");
+                }
+
+                reservation.RowVersion = 0;
+                db.Reservations.Add(reservation);
+                await db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return (reservation, null);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await tx.RollbackAsync();
+                if (attempt == 2)
+                    return (null, "Could not confirm booking. Please try again.");
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+        }
+
+        return (null, "Booking failed. Please try again.");
     }
 
     public async Task<Reservation?> UpdateAsync(Reservation reservation)
@@ -55,6 +92,7 @@ public class ReservationRepository(AppDbContext db) : IReservationRepository
         if (existing is null) return null;
 
         db.Entry(existing).CurrentValues.SetValues(reservation);
+
         await db.SaveChangesAsync();
         return existing;
     }

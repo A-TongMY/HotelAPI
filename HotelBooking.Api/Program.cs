@@ -18,13 +18,14 @@ using HotelBooking.Api.GuestService;
 using HotelBooking.Api.Services.TokenService;
 using HotelBooking.Api.Services.AuthService;
 using HotelBooking.Api.Services.RoomService;
+using HotelBooking.Api.Services.DashboardService;
 
 internal class Program
 {
     private static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-            
+
         // ── 1. Database — EF Core + SQLite ──────────────────────────────────────────
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
@@ -147,6 +148,7 @@ internal class Program
         builder.Services.AddScoped<IRoomsService, RoomsService>();
         builder.Services.AddScoped<IReservationsService, ReservationsService>();
         builder.Services.AddScoped<IGuestsService, GuestsService>();
+        builder.Services.AddScoped<IDashboardService, DashboardService>();
 
         builder.Services.AddScoped<ITokenService, TokenService>();
         builder.Services.AddScoped<IAuthService, AuthService>();

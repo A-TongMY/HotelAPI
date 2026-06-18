@@ -33,11 +33,11 @@ public record CreateRoomRequest(
 );
 
 public record UpdateRoomRequest(
-    string? RoomNumber = "",
+    string? RoomNumber = null,
     Guid? RoomTypeId = null,
-    double? PricePerNight = 0,
-    string? Status = "",
-    int? Floor = 0,
+    double? PricePerNight = null,
+    string? Status = null,
+    int? Floor = null,
     List<string>? Amenities = null
 );
 

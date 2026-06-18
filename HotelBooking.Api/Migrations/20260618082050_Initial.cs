@@ -100,7 +100,8 @@ namespace HotelBooking.Api.Migrations
                     TotalPrice = table.Column<double>(type: "REAL", precision: 10, scale: 2, nullable: false),
                     NumberOfGuests = table.Column<int>(type: "INTEGER", nullable: false),
                     Notes = table.Column<string>(type: "TEXT", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    RowVersion = table.Column<uint>(type: "INTEGER", nullable: false, defaultValue: 0u)
                 },
                 constraints: table =>
                 {
@@ -120,6 +121,15 @@ namespace HotelBooking.Api.Migrations
                 });
 
             migrationBuilder.InsertData(
+                table: "Guests",
+                columns: new[] { "Id", "AuthUserId", "CreatedAt", "Email", "FullName", "IcOrPassport", "Nationality", "Phone" },
+                values: new object[,]
+                {
+                    { new Guid("11111111-0000-0000-0000-000000000021"), new Guid("11111111-0000-0000-0000-000000000012"), new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(6585), "staff@email.com", "John Doe", "A12345678", "American", "+1-555-1234" },
+                    { new Guid("11111111-0000-0000-0000-000000000022"), new Guid("11111111-0000-0000-0000-000000000011"), new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(6603), "staff2@email.com", "John Admin", "A87654321", "American", "+1-555-5678" }
+                });
+
+            migrationBuilder.InsertData(
                 table: "RoomTypes",
                 columns: new[] { "Id", "Capacity", "Description", "MaxAdults", "Name" },
                 values: new object[,]
@@ -134,8 +144,8 @@ namespace HotelBooking.Api.Migrations
                 columns: new[] { "Id", "CreatedAt", "Email", "IsActive", "LastLogin", "PasswordHash", "Role", "Username" },
                 values: new object[,]
                 {
-                    { new Guid("11111111-0000-0000-0000-000000000011"), new DateTime(2026, 6, 17, 6, 56, 8, 563, DateTimeKind.Utc).AddTicks(3514), "admin@hotelease.com", true, null, "$2a$11$ZOBp7HaCwz9TrfLtHlxtAuf30eZUcMifr3HoUOkswjZAUAtuOfTtq", "admin", "admin" },
-                    { new Guid("11111111-0000-0000-0000-000000000012"), new DateTime(2026, 6, 17, 6, 56, 8, 684, DateTimeKind.Utc).AddTicks(2148), "staff@hotelease.com", true, null, "$2a$11$LP7Wqnom4MJt99.GTUN58OC932EC1F2gmlG/4BEzcv0qps1gcd85q", "staff", "staff" }
+                    { new Guid("11111111-0000-0000-0000-000000000011"), new DateTime(2026, 6, 18, 8, 20, 50, 135, DateTimeKind.Utc).AddTicks(9893), "admin@hotelease.com", true, null, "$2a$11$dETOkmaSu7jrSlGf3Tc4JuOfZXCmuv8iZQWCw9dVAY3iusot8j5WO", "admin", "admin" },
+                    { new Guid("11111111-0000-0000-0000-000000000012"), new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(5665), "staff@hotelease.com", true, null, "$2a$11$7zyRtcSz6tixG9IUEwkTcOaK90rNrhl9Q/ztVp4P.jdi0LMcIgeQa", "staff", "staff" }
                 });
 
             migrationBuilder.InsertData(
@@ -143,11 +153,11 @@ namespace HotelBooking.Api.Migrations
                 columns: new[] { "Id", "Amenities", "Floor", "PricePerNight", "RoomNumber", "RoomTypeId", "Status" },
                 values: new object[,]
                 {
-                    { new Guid("042a4912-af79-448a-8704-1deb41f9f1a0"), "WiFi|Air Conditioning|TV", 1, 280.0, "101", new Guid("11111111-0000-0000-0000-000000000001"), "Available" },
-                    { new Guid("4162cd5a-68e5-4ee8-9ecb-63502e8433b4"), "WiFi|Air Conditioning|TV", 1, 280.0, "102", new Guid("11111111-0000-0000-0000-000000000001"), "Available" },
-                    { new Guid("58f5ef8e-eb56-4752-92ef-1bb895261be2"), "WiFi|Air Conditioning|TV|Mini Bar|City View", 2, 450.0, "201", new Guid("11111111-0000-0000-0000-000000000002"), "Available" },
-                    { new Guid("709a785f-b568-4172-b2b4-8c0c9fa2ec07"), "WiFi|Air Conditioning|TV|Mini Bar|City View", 2, 450.0, "202", new Guid("11111111-0000-0000-0000-000000000002"), "Available" },
-                    { new Guid("fc0d79f9-8403-44aa-a5a3-c6dd86872037"), "WiFi|Air Conditioning|TV|Mini Bar|Jacuzzi|Panoramic View|Living Room", 3, 880.0, "301", new Guid("11111111-0000-0000-0000-000000000003"), "Available" }
+                    { new Guid("1f68d363-8f10-448f-9b93-4422acb7b5a4"), "WiFi|Air Conditioning|TV|Mini Bar|Jacuzzi|Panoramic View|Living Room", 3, 880.0, "301", new Guid("11111111-0000-0000-0000-000000000003"), "Available" },
+                    { new Guid("55aaa91e-6417-4563-97a8-d3c7b31b512f"), "WiFi|Air Conditioning|TV|Mini Bar|City View", 2, 450.0, "201", new Guid("11111111-0000-0000-0000-000000000002"), "Available" },
+                    { new Guid("5b00f980-1293-44a7-a6b2-a2dc7d0b9fed"), "WiFi|Air Conditioning|TV", 1, 280.0, "101", new Guid("11111111-0000-0000-0000-000000000001"), "Available" },
+                    { new Guid("b004f624-74d9-431d-b9e5-fd15a2558ee9"), "WiFi|Air Conditioning|TV", 1, 280.0, "102", new Guid("11111111-0000-0000-0000-000000000001"), "Available" },
+                    { new Guid("fe600890-6fc8-49c2-a1be-5c33a2c4b0eb"), "WiFi|Air Conditioning|TV|Mini Bar|City View", 2, 450.0, "202", new Guid("11111111-0000-0000-0000-000000000002"), "Available" }
                 });
 
             migrationBuilder.CreateIndex(

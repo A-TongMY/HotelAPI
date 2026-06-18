@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HotelBooking.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260617065608_Initial")]
+    [Migration("20260618082050_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -57,6 +57,30 @@ namespace HotelBooking.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Guests");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000021"),
+                            AuthUserId = new Guid("11111111-0000-0000-0000-000000000012"),
+                            CreatedAt = new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(6585),
+                            Email = "staff@email.com",
+                            FullName = "John Doe",
+                            IcOrPassport = "A12345678",
+                            Nationality = "American",
+                            Phone = "+1-555-1234"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000022"),
+                            AuthUserId = new Guid("11111111-0000-0000-0000-000000000011"),
+                            CreatedAt = new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(6603),
+                            Email = "staff2@email.com",
+                            FullName = "John Admin",
+                            IcOrPassport = "A87654321",
+                            Nationality = "American",
+                            Phone = "+1-555-5678"
+                        });
                 });
 
             modelBuilder.Entity("HotelBooking.Api.Entities.Reservation", b =>
@@ -85,6 +109,12 @@ namespace HotelBooking.Api.Migrations
 
                     b.Property<Guid>("RoomId")
                         .HasColumnType("TEXT");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0u);
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -141,7 +171,7 @@ namespace HotelBooking.Api.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("042a4912-af79-448a-8704-1deb41f9f1a0"),
+                            Id = new Guid("5b00f980-1293-44a7-a6b2-a2dc7d0b9fed"),
                             Amenities = "WiFi|Air Conditioning|TV",
                             Floor = 1,
                             PricePerNight = 280.0,
@@ -151,7 +181,7 @@ namespace HotelBooking.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("4162cd5a-68e5-4ee8-9ecb-63502e8433b4"),
+                            Id = new Guid("b004f624-74d9-431d-b9e5-fd15a2558ee9"),
                             Amenities = "WiFi|Air Conditioning|TV",
                             Floor = 1,
                             PricePerNight = 280.0,
@@ -161,7 +191,7 @@ namespace HotelBooking.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("58f5ef8e-eb56-4752-92ef-1bb895261be2"),
+                            Id = new Guid("55aaa91e-6417-4563-97a8-d3c7b31b512f"),
                             Amenities = "WiFi|Air Conditioning|TV|Mini Bar|City View",
                             Floor = 2,
                             PricePerNight = 450.0,
@@ -171,7 +201,7 @@ namespace HotelBooking.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("709a785f-b568-4172-b2b4-8c0c9fa2ec07"),
+                            Id = new Guid("fe600890-6fc8-49c2-a1be-5c33a2c4b0eb"),
                             Amenities = "WiFi|Air Conditioning|TV|Mini Bar|City View",
                             Floor = 2,
                             PricePerNight = 450.0,
@@ -181,7 +211,7 @@ namespace HotelBooking.Api.Migrations
                         },
                         new
                         {
-                            Id = new Guid("fc0d79f9-8403-44aa-a5a3-c6dd86872037"),
+                            Id = new Guid("1f68d363-8f10-448f-9b93-4422acb7b5a4"),
                             Amenities = "WiFi|Air Conditioning|TV|Mini Bar|Jacuzzi|Panoramic View|Living Room",
                             Floor = 3,
                             PricePerNight = 880.0,
@@ -291,20 +321,20 @@ namespace HotelBooking.Api.Migrations
                         new
                         {
                             Id = new Guid("11111111-0000-0000-0000-000000000011"),
-                            CreatedAt = new DateTime(2026, 6, 17, 6, 56, 8, 563, DateTimeKind.Utc).AddTicks(3514),
+                            CreatedAt = new DateTime(2026, 6, 18, 8, 20, 50, 135, DateTimeKind.Utc).AddTicks(9893),
                             Email = "admin@hotelease.com",
                             IsActive = true,
-                            PasswordHash = "$2a$11$ZOBp7HaCwz9TrfLtHlxtAuf30eZUcMifr3HoUOkswjZAUAtuOfTtq",
+                            PasswordHash = "$2a$11$dETOkmaSu7jrSlGf3Tc4JuOfZXCmuv8iZQWCw9dVAY3iusot8j5WO",
                             Role = "admin",
                             Username = "admin"
                         },
                         new
                         {
                             Id = new Guid("11111111-0000-0000-0000-000000000012"),
-                            CreatedAt = new DateTime(2026, 6, 17, 6, 56, 8, 684, DateTimeKind.Utc).AddTicks(2148),
+                            CreatedAt = new DateTime(2026, 6, 18, 8, 20, 50, 255, DateTimeKind.Utc).AddTicks(5665),
                             Email = "staff@hotelease.com",
                             IsActive = true,
-                            PasswordHash = "$2a$11$LP7Wqnom4MJt99.GTUN58OC932EC1F2gmlG/4BEzcv0qps1gcd85q",
+                            PasswordHash = "$2a$11$7zyRtcSz6tixG9IUEwkTcOaK90rNrhl9Q/ztVp4P.jdi0LMcIgeQa",
                             Role = "staff",
                             Username = "staff"
                         });
